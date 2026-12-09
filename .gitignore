@@ -1,0 +1,4 @@
+.venv/
+streamlit_ui/__pycache__
+__pycache__/
+*.py[cod]

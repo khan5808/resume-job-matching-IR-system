@@ -32,10 +32,31 @@ def about_features():
 
 # File Upload Section
 def file_upload():
-    # Step 1: Uploading File & Preview
-    st.subheader("1. Upload Resume")
-    data = st.file_uploader("Upload file", type="pdf")
+    # Step 1: Uploading File & Select Filters
+    with st.container(horizontal_alignment="center"):
+        c1, c2 = st.columns(2, gap="large")
 
-    if data is not None:
-        with st.expander("Resume Preview", expanded=False):
-            st.pdf(data)
+        # Upload Resume Column
+        c1.subheader("1. Upload Resume")
+        data = c1.file_uploader("Upload Resume", type=[".pdf"])
+        if data is not None:
+            with c1.expander("Preview Resume", expanded=False):
+                st.pdf(data)
+
+        # Filters Column
+        c2.subheader("2. Select Filters")
+        job_sites = c2.pills(
+            label="Pick Job Sites",
+            options=["Indeed", "LinkedIn"],
+            selection_mode="multi",
+        )
+        number_jobs = c2.slider(
+            label="Number of Jobs to Return",
+            min_value=5,
+            max_value=10,
+        )
+        if c2.button("Find Top Jobs"):
+            if len(job_sites) > 0 and number_jobs is not None and data is not None:
+                c2.write("Finding top jobs...")
+            else:
+                c2.write("Please select at least one job site")
