@@ -1,0 +1,19 @@
+#[server]
+#runOnSave = true
+#
+#[runner]
+#fastReruns = true
+#
+#[browser]
+#gatherUsageStats = false
+#
+#[client]
+#showErrorDetails = "true"
+#toolbarMode = "auto"
+#
+#[theme]
+#base = "dark"
+#primaryColor = "#1F4E79"
+#textColor = "white"
+#font = "serif"
+#baseFontSize = 17

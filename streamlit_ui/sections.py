@@ -1,3 +1,5 @@
+# Information Retrieval Project - sections.py
+
 # Imports
 import streamlit as st
 
@@ -60,3 +62,10 @@ def file_upload():
                 c2.write("Finding top jobs...")
             else:
                 c2.write("Please select at least one job site")
+
+    st.divider()
+
+# Top Jobs Section
+def top_jobs():
+    with st.container(horizontal_alignment="center"):
+        st.subheader("3. Top Jobs")
