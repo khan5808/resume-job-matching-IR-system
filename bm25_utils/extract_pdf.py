@@ -1,5 +1,6 @@
 # Information Retrieval Project - extract_pdf.py
 
+# Imports
 import io
 import pymupdf
 from pypdf import PdfReader

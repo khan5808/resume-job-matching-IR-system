@@ -2,7 +2,7 @@
 
 # Imports
 import streamlit as st
-from bm25_utils import extract_pdf
+from bm25_utils import extract_pdf, load_jobs, tokenize_text
 
 # Page Configurations
 def page_configurations():
@@ -74,5 +74,9 @@ def file_upload():
         st.subheader("3. Top Jobs")
         if extracted_text is not None:
             st.write(extracted_text)
+            # jobs = load_jobs.retrieve_jobs()
+            # st.dataframe(jobs)
+
+            st.write(tokenize_text.tokenize_filter(extracted_text))
         else:
             st.write("Please select at least one job site")
