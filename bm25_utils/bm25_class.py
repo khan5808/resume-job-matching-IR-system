@@ -5,7 +5,6 @@ import math
 from collections import Counter
 
 class BM25:
-
     # Constructor
     def __init__(self, documents, k1=1.5, b=0.75):
         if not documents:
@@ -19,7 +18,7 @@ class BM25:
         self.k1 = k1
         self.b = b
         self.document_lengths = [len(tokens) for tokens in self.documents]
-        self.average_length = sum(self.document_lengths) / len(self.document_lengths)
+        self.average_length = sum(self.document_lengths) / len(self.document_lengths) or 1.0
         self.term_frequencies = [Counter(tokens) for tokens in self.documents]
 
         document_freq = Counter()

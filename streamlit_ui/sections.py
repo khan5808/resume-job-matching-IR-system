@@ -61,7 +61,7 @@ def file_upload():
             max_value=10,
         )
         if c2.button("Find Top Jobs", type="primary"):
-            if len(job_sites) > 0 and number_jobs is not None and data is not None:
+            if len(job_sites) > 0 and number_jobs > 0 and data is not None:
                 c2.write("Finding top jobs...")
                 extracted_text = extract_pdf.read_pdf(data)
             else:
@@ -73,10 +73,11 @@ def file_upload():
     with st.container(horizontal_alignment="center"):
         st.subheader("3. Top Jobs")
         if extracted_text is not None:
-            st.write(extracted_text)
-            # jobs = load_jobs.retrieve_jobs()
-            # st.dataframe(jobs)
+            # st.write(extracted_text)
+            jobs = load_jobs.retrieve_jobs(job_sites, results=number_jobs)
+            jobs['tokens'] = tokenize_text.tokenize_filter(jobs['description'])
+            st.dataframe(jobs['tokens'])
 
-            st.write(tokenize_text.tokenize_filter(extracted_text))
+            # st.write(tokenize_text.tokenize_filter(extracted_text))
         else:
             st.write("Please select at least one job site")
