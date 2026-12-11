@@ -2,6 +2,7 @@
 
 # Imports
 import streamlit as st
+from bm25_utils import extract_pdf
 
 # Page Configurations
 def page_configurations():
@@ -34,13 +35,15 @@ def about_features():
 
 # File Upload Section
 def file_upload():
+    extracted_text = None
+
     # Step 1: Uploading File & Select Filters
     with st.container(horizontal_alignment="center"):
         c1, c2 = st.columns(2, gap="large")
 
         # Upload Resume Column
         c1.subheader("1. Upload Resume")
-        data = c1.file_uploader("Upload Resume", type=[".pdf"])
+        data = c1.file_uploader("Upload Resume", type="pdf", accept_multiple_files=False)
         if data is not None:
             with c1.expander("Preview Resume", expanded=False):
                 st.pdf(data)
@@ -57,15 +60,19 @@ def file_upload():
             min_value=5,
             max_value=10,
         )
-        if c2.button("Find Top Jobs"):
+        if c2.button("Find Top Jobs", type="primary"):
             if len(job_sites) > 0 and number_jobs is not None and data is not None:
                 c2.write("Finding top jobs...")
+                extracted_text = extract_pdf.read_pdf(data)
             else:
                 c2.write("Please select at least one job site")
 
     st.divider()
 
-# Top Jobs Section
-def top_jobs():
+    # Top Jobs Container
     with st.container(horizontal_alignment="center"):
         st.subheader("3. Top Jobs")
+        if extracted_text is not None:
+            st.write(extracted_text)
+        else:
+            st.write("Please select at least one job site")

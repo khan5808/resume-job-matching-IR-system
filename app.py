@@ -9,5 +9,4 @@ if __name__ == '__main__':
     sections.page_configurations()
     sections.about_features()
     sections.file_upload()
-    sections.top_jobs()
 
