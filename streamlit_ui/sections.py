@@ -2,7 +2,7 @@
 
 # Imports
 import streamlit as st
-from bm25_utils import extract_pdf, load_jobs, feature_extract, matcher
+from . import section_helpers
 
 # Page Configurations
 def page_configurations():
@@ -11,6 +11,9 @@ def page_configurations():
         page_icon="📄",
         layout="wide"
     )
+
+    with st.sidebar:
+        st.write("Table of Contents?")
 
     st.title("Information Retrieval Project: Resume to Job Matching System")
     st.markdown("**GROUP:** Zeeshan Khan, Sameer Ramkissoon")
@@ -30,58 +33,34 @@ def about_features():
         st.header("Features")
         st.divider()
 
-# Performing matching pipeline
-def run_match(upload, job_sites, number_jobs, hours_old, title_override=""):
-    text = extract_pdf.read_pdf(upload)
-    if not text.strip():
-        raise ValueError("Nothing could have been read, might be a scanned image.")
-
-    profile = feature_extract.extract_profile(text)
-
-    term = title_override.strip() or profile['latest_job_title']
-    if not term:
-        raise ValueError("No job title could be found from resume. Type one into 'job title' box")
-    if title_override.strip():
-        profile = {**profile, "latest_job_title": term}
-
-    jobs = load_jobs.retrieve_jobs(job_sites, term, hours_old, results=number_jobs)
-    scrape_errors = jobs.attrs.get("errors", {})
-    if jobs.empty:
-        detail = f" Scraper errors: {scrape_errors}" if scrape_errors else ""
-        raise ValueError(f"No job postings with descriptions were found for '{term}'.{detail}")
-
-    query_tokens = matcher.build_query_tokens(profile, text)
-    results, corpus_size = matcher.rank_jobs(jobs, query_tokens, top_k=number_jobs)
-
-    return {
-        "text": text,
-        "term": term,
-        "auto_detected": not title_override.strip(),
-        "profile": profile,
-        "query_tokens": query_tokens,
-        "results": results,
-        "corpus_size": corpus_size,
-        "scrape_errors": scrape_errors,
-    }
-
 # Showing the Results
 def show_results(match):
+    # Gets the profile after inputting resume
     profile = match["profile"]
+
+    # Source depicts what job title you want based on the resume header OR what you entered manually
     source = "detected from your resume" if match["auto_detected"] else "entered by you"
+
+    # years experience can be not found even with resume content
     years = profile["years_experience"]
 
-    st.markdown(f"**Job title searched:** {match['term']} *({source})*")
+    st.markdown(f"**Job Wanted:** {match['term']} *({source})*")
     st.markdown(
-        f"**Years of experience:** {years if years is not None else 'not found'}  \n"
+        f"**Years Experience:** {years if years is not None else 'not found'}  \n"
         f"**Degrees:** {', '.join(profile['degrees']) or 'none found'}  \n"
         f"**Certifications:** {', '.join(profile['certifications']) or 'none found'}  \n"
-        f"**Skills found:** {len(profile['skills'])}"
+        f"**Skills Found:** {len(profile['skills'])}  \n"
+        f"**All Skills:** {', '.join(profile['skills']) or 'none found'}  \n"
     )
-    st.caption(f"BM25 ranked {match['corpus_size']} scraped job descriptions against resume")
 
+    st.caption(f"{match['corpus_size']} scraped job descriptions to compare with your resume")
+
+    # Output any warnings with the sites scraped from
+    # (e.g. zip_recruiter: response status code 307)
     for site, error in match['scrape_errors'].items():
         st.warning(f"{site}: {error}")
 
+    # Output dataframe of the top ranked jobs that fit your resume
     if match["results"].empty:
         st.write("No scraped job descriptions found")
     else:
@@ -95,8 +74,8 @@ def show_results(match):
             }
         )
 
-    with st.expander("Entities found in your resume & BM25 query"):
-        st.write("**BM25 query tokens:**", " ".join(match["query_tokens"]))
+    # with st.expander("Entities found in your resume & BM25 query"):
+    #     st.write("**BM25 query tokens:**", " ".join(match["query_tokens"]))
 
 # File Upload Section
 def file_upload():
@@ -115,7 +94,7 @@ def file_upload():
         c2.subheader("2. Select Filters")
         job_sites = c2.pills(
             label="Pick Job Sites",
-            options=["Indeed", "LinkedIn", "Zip Recruiter", "Glassdoor", "Google"],
+            options=["Indeed", "LinkedIn", "Zip_Recruiter", "Glassdoor", "Google"],
             selection_mode="multi",
         )
         number_jobs = c2.slider(
@@ -144,7 +123,7 @@ def file_upload():
                 try:
                     with c2:
                         with st.spinner("Reading your resume and scraping jobs (this can take a minute)..."):
-                            st.session_state["match"] = run_match(
+                            st.session_state["match"] = section_helpers.run_match(
                                 data, job_sites, number_jobs, hours_old, title_override
                             )
                 except ValueError as err:
