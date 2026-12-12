@@ -1,5 +1,10 @@
 # Information Retrieval Project - extract_pdf.py
 
+"""
+Simple function to read and extract the PDF content.
+Does NOT work on image scans of PDFs; must be one freshly downloaded (e.g. Google Docs, MS Word -> PDF)
+"""
+
 # Imports
 import io
 import pymupdf

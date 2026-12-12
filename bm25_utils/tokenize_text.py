@@ -1,5 +1,10 @@
 # Information Retrieval Project - tokenize_text.py
 
+"""
+Similar tokenize functions from Resume_Job_Matching_NB notebook
+Creates stopwords based on NLTK, resume, and job posting stopwords
+"""
+
 # Imports
 import re
 import nltk
@@ -43,6 +48,7 @@ def tokenize_filter(text: str) -> list:
             tokens.append(lemma)
     return tokens
 
+# Used during testing, ignore
 # def main():
 #     sample = "Managed C++/C# & .NET projects 🚀 — contact: jane.doe@mail.com, (555) 123-4567. Built CI/CD pipelines on Node.js; reduced costs by 15%."
 #     print(tokenize_filter(sample))

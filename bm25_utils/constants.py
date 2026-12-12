@@ -1,5 +1,10 @@
 # Information Retrieval Project - constants.py
 
+"""
+Constants used throughout the project
+(e.g. regex patterns, stopwords, skill mapping for NLP entity-mapping)
+"""
+
 # Imports
 import regex as re
 

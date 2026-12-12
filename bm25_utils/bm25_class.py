@@ -5,6 +5,11 @@ import math
 from collections import Counter
 
 class BM25:
+    """
+    Same class functionality in Resume_Job_Matching_NB notebook.
+    Reproduced in Python file to be used for Streamlit.
+    """
+
     # Constructor
     def __init__(self, documents, k1=1.5, b=0.75):
         if not documents:

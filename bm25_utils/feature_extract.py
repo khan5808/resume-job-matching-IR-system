@@ -1,5 +1,10 @@
 # Information Retrieval Project - feature_extract.py
 
+"""
+Performs the NLP feature extraction from user resume to create a more important query.
+Better to use as opposed to full resume document (can be too large)
+"""
+
 # Imports
 import re
 import spacy
@@ -22,6 +27,8 @@ def _alias_variants(nlp, alias) -> set:
     return variants
 
 def _build_patterns(nlp) -> list:
+    # Creating the patterns found in the skills, certifications, degrees, and job_title
+    # (e.g. C++ -> cplusplus; based on constants.py and also from outputs/skill_lexicon.json)
     lexicons = [
         ("SKILL", {c: a for domain in const.SKILLS.values() for c, a in domain.items()}),
         ("CERT", const.CERTS),
@@ -40,18 +47,19 @@ def _build_patterns(nlp) -> list:
                     patterns.append({
                         "label": label,
                         "pattern": [{"LOWER": t} for t in toks],
-                        "id": canonical,  # -> ent.ent_id_ = canonical name
+                        "id": canonical,
                     })
     return patterns
 
-# Prepping for the Entity Extraction
-@lru_cache(maxsize=1)   # build the pipeline once, not once per document
+# Entity extraction begins (only create ONCE over entire corpus)
+@lru_cache(maxsize=1)
 def get_nlp():
     nlp = spacy.blank("en")
     ruler = nlp.add_pipe("entity_ruler", config={"overwrite_ents": True})
     ruler.add_patterns(_build_patterns(nlp))
     return nlp
 
+# Preparing the text for Named Entity Recognition by removing emojis, urls, emails, and phone numbers
 def ner_preparation(text: str) -> str:
     t = unicodedata.normalize("NFKC", text)
     t = const.EMOJI_RE.sub(" ", t)
@@ -63,7 +71,7 @@ def ner_preparation(text: str) -> str:
 def analyze_text(text: str):
     return get_nlp()(ner_preparation(text))
 
-# Extracting Work Experience
+# Getting the user's current work experience (if any)
 def year_of(token: str) -> int:
     token = token.lower()
     if re.search(r"present|current|now", token):
@@ -71,6 +79,7 @@ def year_of(token: str) -> int:
     m = re.search(r"(\d{4})", token)
     return int(m.group(0)) if m else 0
 
+# Getting the user's full experience content
 def extract_experience_content(doc) -> list:
     titles = [e for e in doc.ents if e.label_ == "JOB_TITLE"]
     records, seen = [], set()
@@ -91,6 +100,7 @@ def extract_experience_content(doc) -> list:
         else:
             continue
 
+        # Getting the job title and duration of the job
         record = {
             "job_title": title.ent_id_ or title.text,
             "date_range": period.group(0),
@@ -103,6 +113,7 @@ def extract_experience_content(doc) -> list:
             records.append(record)
     return records
 
+# Total years of experience
 def years_of_experience(records: list):
     this_year = date.today().year
     years = []
@@ -110,8 +121,10 @@ def years_of_experience(records: list):
         end = this_year if r["end_year"] == 9999 else r["end_year"]
         years += [r["start_year"], end]
     years = [y for y in years if y]
+    # Value helped to determine which jobs fit this amount of experience
     return max(years) - min(years) if years else None
 
+# Latest job title
 def retrieve_latest_title(records: list, title_counts: Counter):
     if records:
         return max(records, key=lambda r: (r["end_year"], r["start_year"]))["job_title"]
@@ -123,6 +136,7 @@ def retrieve_latest_title(records: list, title_counts: Counter):
 def extract_profile(text: str) -> dict:
     doc = analyze_text(text)
 
+    # Retrieving the skills, certifications, degrees, and experience from user
     skills = Counter(e.ent_id_ for e in doc.ents if e.label_ == "SKILL")
     certs = sorted({e.ent_id_ for e in doc.ents if e.label_ == "CERT"})
     degrees = sorted({e.ent_id_ for e in doc.ents if e.label_ == "DEGREE"})
