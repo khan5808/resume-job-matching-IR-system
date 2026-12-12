@@ -10,7 +10,7 @@ Holds the actual system workflow for the project.
 
 # Imports
 import streamlit as st
-from streamlit_ui import section_helpers
+from helpers import section_helpers
 
 # Showing Results Function
 def show_results(match):
@@ -28,7 +28,7 @@ def show_results(match):
         f"**Years Experience:** {years if years is not None else 'not found'}  \n"
         f"**Degrees:** {', '.join(profile['degrees']) or 'none found'}  \n"
         f"**Certifications:** {', '.join(profile['certifications']) or 'none found'}  \n"
-        f"**Skills Found:** {len(profile['skills'])}  \n"
+        f"**Skills Found:** {len(profile['skills'])}  \n\n"
         f"**All Skills:** {', '.join(profile['skills']) or 'none found'}  \n"
     )
 
@@ -50,7 +50,7 @@ def show_results(match):
                 "score": st.column_config.NumberColumn("BM25 Score", format="%.2f"),
                 "matched_terms": st.column_config.TextColumn("Matched terms", width="large"),
                 "url": st.column_config.LinkColumn("Link", display_text="Open")
-            }
+            },
         )
 
     # with st.expander("Entities found in your resume & BM25 query"):
@@ -114,7 +114,7 @@ st.divider()
 
 # Top Jobs Container (results live in session_state so they survive Streamlit reruns)
 with st.container(horizontal_alignment="center"):
-    st.subheader("3. Top Jobs")
+    st.subheader("3. View Matched Jobs")
     match = st.session_state.get("match")
     if match is not None:
         show_results(match)

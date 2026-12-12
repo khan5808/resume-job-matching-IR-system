@@ -12,7 +12,7 @@ showErrorDetails = "true"
 toolbarMode = "auto"
 
 [theme]
-base = "white"
+base = "light"
 primaryColor = "#1F4E79"
 textColor = "black"
 font = "serif"
