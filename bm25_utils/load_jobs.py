@@ -25,7 +25,7 @@ def detect_location() -> str:
         pass
     return DEFAULT_LOC
 
-def retrieve_jobs(sites, term, results=10, loc=None) -> pd.DataFrame:
+def retrieve_jobs(sites, term, hours, results=10, loc=None) -> pd.DataFrame:
     loc = loc or detect_location()
     try:
         jobs = scrape_jobs(
@@ -33,7 +33,7 @@ def retrieve_jobs(sites, term, results=10, loc=None) -> pd.DataFrame:
             search_term=term,
             location=loc,
             results_wanted=results,
-            hours_old=HOURS_OLD,
+            hours_old=hours,
             fetch_description=True,
         )
     except Exception as err:

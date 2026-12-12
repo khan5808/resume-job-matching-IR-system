@@ -12,9 +12,6 @@ def page_configurations():
         layout="wide"
     )
 
-    with st.sidebar:
-        st.write("Sidebar Content")
-
     st.title("Information Retrieval Project: Resume to Job Matching System")
     st.markdown("**GROUP:** Zeeshan Khan, Sameer Ramkissoon")
     st.markdown("**CLASS:** CSCI-626 Information Retrieval M01")
@@ -34,7 +31,7 @@ def about_features():
         st.divider()
 
 # Performing matching pipeline
-def run_match(upload, job_sites, number_jobs, title_override=""):
+def run_match(upload, job_sites, number_jobs, hours_old, title_override=""):
     text = extract_pdf.read_pdf(upload)
     if not text.strip():
         raise ValueError("Nothing could have been read, might be a scanned image.")
@@ -47,7 +44,7 @@ def run_match(upload, job_sites, number_jobs, title_override=""):
     if title_override.strip():
         profile = {**profile, "latest_job_title": term}
 
-    jobs = load_jobs.retrieve_jobs(job_sites, term, results=number_jobs)
+    jobs = load_jobs.retrieve_jobs(job_sites, term, hours_old, results=number_jobs)
     scrape_errors = jobs.attrs.get("errors", {})
     if jobs.empty:
         detail = f" Scraper errors: {scrape_errors}" if scrape_errors else ""
@@ -118,7 +115,7 @@ def file_upload():
         c2.subheader("2. Select Filters")
         job_sites = c2.pills(
             label="Pick Job Sites",
-            options=["Indeed", "LinkedIn"],
+            options=["Indeed", "LinkedIn", "Zip Recruiter", "Glassdoor", "Google"],
             selection_mode="multi",
         )
         number_jobs = c2.slider(
@@ -127,6 +124,12 @@ def file_upload():
             max_value=10,
             value=5,
         )
+        hours_old = c2.slider(
+            label="Check Days",
+            min_value=1,
+            max_value=14,
+            value=1
+        )*24
         title_override = c2.text_input(
             "Job title (optional)",
             placeholder="Leave blank to detect it from your resume",
@@ -142,7 +145,7 @@ def file_upload():
                     with c2:
                         with st.spinner("Reading your resume and scraping jobs (this can take a minute)..."):
                             st.session_state["match"] = run_match(
-                                data, job_sites, number_jobs, title_override
+                                data, job_sites, number_jobs, hours_old, title_override
                             )
                 except ValueError as err:
                     st.session_state.pop("match", None)
