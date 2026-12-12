@@ -61,6 +61,10 @@ DATE_RANGE_RE = re.compile(
     rf"(?<!\w)({DATE_TOKEN})\s*(?:-|–|—|to|through|until)\s*({DATE_TOKEN})(?!\w)", re.I
 )
 
+# BM25 WEIGHTS
+LATEST_TITLE_BOOST = 1
+CERT_WEIGHT = 2
+
 # SKILLS MAPPING
 SKILLS = {
  "IT": {
