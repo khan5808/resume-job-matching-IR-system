@@ -1,17 +1,17 @@
 # Information Retrieval Project - tokenize_text.py
 
 # Imports
+import re
 import nltk
 import unicodedata
-import regex as re
 from . import constants as const
 from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 
-# Stop Words
+# English Stop Words
 STOP_NLTK = set(stopwords.words('english'))
-STOP_ALL = STOP_NLTK | const.RESUME_STOPWORDS
+STOP_ALL = STOP_NLTK | const.RESUME_STOPWORDS | const.JOB_POSTING_STOPWORDS
 
 # Word Lemmatizer
 lemmatizer = WordNetLemmatizer()
@@ -26,7 +26,7 @@ def clean_text(text: str) -> str:
     t = const.EMAIL_RE.sub(' ', t)
     t = const.PHONE_RE.sub(' ', t)
     t = t.lower()
-    # Keeping the protected regex patterns
+    # Keeping the protected regex patterns (e.g. C++ -> cplusplus, Node.js -> nodejs)
     for pat, rep in const.PROTECTED:
         t = pat.sub(rep, t)
     t = re.sub(r"[-/_]", " ", t)
