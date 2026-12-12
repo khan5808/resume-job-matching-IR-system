@@ -57,7 +57,8 @@ def rank_jobs(jobs: pd.DataFrame, query_tokens: list, top_k: int = 10):
     query_terms = set(query_tokens)
 
     rows = []
-    for rank, (idx, score) in enumerate(bm25.rank(query_terms, top_k=top_k), start=1):
+    # Pass the token list, not a set: repeated terms (latest title, certs) carry extra weight
+    for rank, (idx, score) in enumerate(bm25.rank(query_tokens, top_k=top_k), start=1):
         job = jobs.iloc[idx]
         matched = sorted(query_terms & set(docs[idx]), key=lambda t: -bm25.inverse_doc_freq[t])
         rows.append({
@@ -67,8 +68,8 @@ def rank_jobs(jobs: pd.DataFrame, query_tokens: list, top_k: int = 10):
             "company": _text(job["company"]),
             "location": _text(job["location"]),
             "site": _text(job["site"]),
-            "matched_terms": job["matched_terms"],
-            "url": _text(job["url"]),
+            "matched_terms": ", ".join(matched),
+            "url": _text(job.get("job_url")),
         })
 
     return pd.DataFrame(rows, columns=RESULT_COLS), len(docs)

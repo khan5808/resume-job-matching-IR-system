@@ -2,31 +2,42 @@
 
 # Imports
 import json
+from functools import lru_cache
 import pandas as pd
 from jobspy import scrape_jobs
 from urllib.request import urlopen
 
-# Getting user location (for default if not specified or unsure)
-with urlopen("https://ipinfo.io", timeout=10) as response:
-    data = json.load(response)
-
 # Constants
-DEFAULT_LOC = f"{data.get("city")}, {data.get("region")}"
+DEFAULT_LOC = "New York, NY"
 HOURS_OLD = 168
 MIN_DESCRIPTION = 100
 
-def retrieve_jobs(sites, term, results=10, loc=DEFAULT_LOC) -> pd.DataFrame:
+# Getting user location (used as the default when none is given). Runs on first use, not at import,
+# and never raises: any failure (offline, timeout, non-US IP) falls back to DEFAULT_LOC.
+@lru_cache(maxsize=1)
+def detect_location() -> str:
+    try:
+        with urlopen("https://ipinfo.io", timeout=5) as response:
+            info = json.load(response)
+        if info.get("country") == "US" and info.get("city") and info.get("region"):
+            return f"{info['city']}, {info['region']}"
+    except Exception:
+        pass
+    return DEFAULT_LOC
 
-    # Performing the job scrape
-    jobs = scrape_jobs(
-        site_name=[s.lower() for s in sites],
-        search_term=term,
-        location=loc,
-        results_wanted=results,
-        hours_old=HOURS_OLD,
-        description_format="plain",
-        fetch_description=True
-    )
+def retrieve_jobs(sites, term, results=10, loc=None) -> pd.DataFrame:
+    loc = loc or detect_location()
+    try:
+        jobs = scrape_jobs(
+            site_name=[s.lower() for s in sites],
+            search_term=term,
+            location=loc,
+            results_wanted=results,
+            hours_old=HOURS_OLD,
+            fetch_description=True,
+        )
+    except Exception as err:
+        raise RuntimeError(f"jobspy scrape failed ({type(err).__name__}): {err}") from err
 
     # Checking if no jobs were returned (empty) or no descriptions found
     if jobs.empty or 'description' not in jobs.columns:

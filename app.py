@@ -1,7 +1,6 @@
 # Information Retrieval Project - app.py
 
 # Imports
-import streamlit as st
 from streamlit_ui import sections
 
 # Loading the Streamlit UI

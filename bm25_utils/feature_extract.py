@@ -6,6 +6,7 @@ import spacy
 import unicodedata
 from spacy import displacy
 from datetime import date
+from functools import lru_cache
 from collections import Counter
 from . import constants as const
 
@@ -16,14 +17,14 @@ MAX_LEN = 50000
 def _alias_variants(nlp, alias) -> set:
     variants = set()
     for form in {alias, alias.upper(), alias.title()}:
-        tokens = [t.lower() for t in nlp.make_doc(f"{form} x") if not t.isspace()]
+        tokens = [t.lower_ for t in nlp.make_doc(f"{form} x") if not t.is_space]
         variants.add(tuple(tokens[:-1]))
     return variants
 
 def _build_patterns(nlp) -> list:
     lexicons = [
-        ("SKILLS", {c: a for domain in const.SKILLS.values() for c, a in domain.items()}),
-        ("CERTIFICATIONS", const.CERTS),
+        ("SKILL", {c: a for domain in const.SKILLS.values() for c, a in domain.items()}),
+        ("CERT", const.CERTS),
         ("DEGREE", const.DEGREES),
         ("JOB_TITLE", const.JOB_TITLES),
     ]
@@ -44,6 +45,7 @@ def _build_patterns(nlp) -> list:
     return patterns
 
 # Prepping for the Entity Extraction
+@lru_cache(maxsize=1)   # build the pipeline once, not once per document
 def get_nlp():
     nlp = spacy.blank("en")
     ruler = nlp.add_pipe("entity_ruler", config={"overwrite_ents": True})
@@ -121,9 +123,9 @@ def retrieve_latest_title(records: list, title_counts: Counter):
 def extract_profile(text: str) -> dict:
     doc = analyze_text(text)
 
-    skills = Counter(e.ent_id_ for e in doc.ents if e.label_ == "SKILLS")
-    certs = sorted({e.ent_id_ for e in doc.ents if e.label_ == "CERTIFICATIONS"})
-    degrees = sorted({e.ent_id_ for e in doc.ents if e.label_ == "DEGREES"})
+    skills = Counter(e.ent_id_ for e in doc.ents if e.label_ == "SKILL")
+    certs = sorted({e.ent_id_ for e in doc.ents if e.label_ == "CERT"})
+    degrees = sorted({e.ent_id_ for e in doc.ents if e.label_ == "DEGREE"})
     title_counts = Counter(e.ent_id_ or e.text for e in doc.ents if e.label_ == "JOB_TITLE")
     experience = extract_experience_content(doc)
 
