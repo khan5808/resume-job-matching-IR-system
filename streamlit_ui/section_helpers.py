@@ -1,12 +1,11 @@
 # Information Retrieval Project - section_helpers.py
 
 """
-Holds the helper functions for sections.py
+Holds the helper functions for ir_system.py
 Mostly the matching algorithm and showcasing the results
 """
 
 # Imports
-import streamlit as st
 from bm25_utils import extract_pdf, load_jobs, feature_extract, matcher
 
 # Matching Function
