@@ -7,7 +7,7 @@ import streamlit as st
 def page_configurations():
     st.set_page_config(
         page_title="Information Retrieval Project",
-        page_icon="📄",
+        page_icon="📑",
         layout="wide"
     )
 

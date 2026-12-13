@@ -3,7 +3,7 @@ runOnSave = true
 
 [runner]
 fastReruns = true
-magicEnaled = false
+magicEnabled = false
 
 [browser]
 gatherUsageStats = false
@@ -14,7 +14,13 @@ toolbarMode = "auto"
 
 [theme]
 base = "light"
-primaryColor = "#1F4E79"
-textColor = "black"
-font = "serif"
+primaryColor = "#12264a"
+backgroundColor = "white"
+secondaryBackgroundColor = "#e3edff"
+textColor = "0b1f44"
+font = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap, sans-serif"
 baseFontSize = 17
+
+[theme.sidebar]
+textColor = "white"
+backgroundColor = "#12264a"

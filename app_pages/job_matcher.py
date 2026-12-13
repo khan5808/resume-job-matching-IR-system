@@ -59,8 +59,7 @@ def show_results(match):
 # Workflow Description Container
 with st.container():
     st.header("Workflow")
-    l, r = st.columns(2, gap="large")
-    l.markdown("""
+    st.markdown("""
             1. User uploads their resume to the system **(PDF format only)**
             2. Change any filters (e.g. job sites to scrape from, number of jobs to return)
             3. Resume content is **extracted** → job title and important features from NER process
