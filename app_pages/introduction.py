@@ -52,7 +52,7 @@ with st.container(horizontal_alignment="center"):
         find stable employment.
     """)
     # Important metrics
-    c1.metric("2025 Grads Degree-Related Employment", "30%", border=True, help="Forbes 2026")
+    c1.metric("2025 Grads Degree-Related Employment", "30%", border=True, help="Forbes 2025")
     c1.metric("Recent College Grads Underemployed", "42%", border=True, help="Forbes 2026")
     c1.metric("Employers Including Skills in Job Description", "> 80%", border=True, help="NACE 2026")
 
