@@ -56,18 +56,36 @@ def show_results(match):
     # with st.expander("Entities found in your resume & BM25 query"):
     # st.write("**BM25 query tokens:**", " ".join(match["query_tokens"]))
 
+# Workflow Description Container
+with st.container():
+    st.header("Workflow")
+    l, r = st.columns(2, gap="large")
+    l.markdown("""
+            1. User uploads their resume to the system **(PDF format only)**
+            2. Change any filters (e.g. job sites to scrape from, number of jobs to return)
+            3. Resume content is **extracted** → job title and important features from NER process
+            4. Develop the **corpus** of job listings using *Python-JobSpy* based on the job title and adjusted filters
+            5. Create a **new query** based on the important features extracted (more efficient than full content)
+            6. Perform same tokenization process for query and corpus
+            7. Use the **BM25 ranking algorithm** on the query and corpus
+            8. Output the top matched jobs related to the resume and the important features extracted
+        """)
+
+st.divider()
+
+# Steps 1 & 2 Container: Uploading Resume & Changing Filters
 with st.container(horizontal_alignment="center"):
     c1, c2 = st.columns(2, gap="large")
 
     # Upload Resume Column
-    c1.subheader("1. Upload Resume")
+    c1.header("1. Upload Resume")
     data = c1.file_uploader("Upload Resume", type="pdf", accept_multiple_files=False)
     if data is not None:
         with c1.expander("Preview Resume", expanded=False):
             st.pdf(data)
 
     # Filters Column
-    c2.subheader("2. Select Filters")
+    c2.header("2. Select Filters")
     job_sites = c2.pills(
         label="Pick Job Sites",
         options=["Indeed", "LinkedIn", "Zip_Recruiter", "Glassdoor", "Google"],
@@ -80,10 +98,11 @@ with st.container(horizontal_alignment="center"):
         value=5,
     )
     hours_old = c2.slider(
-        label="Check Days",
+        label="Posted Within the Last (Days)",
         min_value=1,
         max_value=14,
-        value=1
+        value=7,
+        step=1,
     ) * 24
     title_override = c2.text_input(
         "Job title (optional)",
@@ -114,7 +133,7 @@ st.divider()
 
 # Top Jobs Container (results live in session_state so they survive Streamlit reruns)
 with st.container(horizontal_alignment="center"):
-    st.subheader("3. View Matched Jobs")
+    st.header("3. View Matched Jobs")
     match = st.session_state.get("match")
     if match is not None:
         show_results(match)

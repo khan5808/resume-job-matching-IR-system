@@ -8,6 +8,9 @@ Mostly the matching algorithm and showcasing the results
 # Imports
 from bm25_utils import extract_pdf, load_jobs, feature_extract, matcher
 
+# Constants
+MULTIPLIER = 2
+
 # Matching Function
 def run_match(upload, job_sites, number_jobs, hours_old, title_override=""):
     # Extract text from resume upload
@@ -24,7 +27,7 @@ def run_match(upload, job_sites, number_jobs, hours_old, title_override=""):
         extract_profile = {**extract_profile, "latest_job_title": term}
 
     # Retrieving all jobs from load_jobs
-    jobs = load_jobs.retrieve_jobs(job_sites, term, hours=hours_old, results=number_jobs)
+    jobs = load_jobs.retrieve_jobs(job_sites, term, hours=hours_old, results=number_jobs * MULTIPLIER)
     scrape_errors = jobs.attrs.get("errors", {})
     if jobs.empty:
         detail = f"Scraper Errors: {scrape_errors}" if scrape_errors else ""

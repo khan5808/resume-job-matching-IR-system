@@ -81,14 +81,44 @@ with st.container(horizontal_alignment="center"):
 
 st.divider()
 
-# Workflow Container
+# Proposed Solution Container
 with st.container():
-    st.header("Workflow")
-    st.markdown("""
-            1. User uploads their resume to the system
-            2. Adjust any filters such as job sites to scrape and how recent the listings are (14 days max)
-            3. Create corpus based on filters and job title from resume
-            4. Create a new query based on the resume with most important features (e.g. skills, experience)
-            5. Use the BM25 ranking algorithm to score the query with the corpus documents
-            6. Return the relevant documents in order from highest to lowest relevance
-        """)
+    st.header("Proposed Solution")
+    l, m, r = st.columns(3, gap="large")
+
+    # Input Explanation
+    l.subheader("INPUT", text_alignment="center")
+    l.markdown("""
+        A user will **upload** their resume to our system. This only takes **one** resume at a time, and it MUST be in
+        PDF format. This project currently does not handle other file types. Additionally, the resume must **not** be an
+        image scan of a resume. Downloading it directly from services such as Google Docs or MS Word as a PDF is best
+        case scenario.
+    """, text_alignment="center")
+
+    # Extract Explanation
+    m.subheader("EXTRACT", text_alignment="center")
+    m.markdown("""
+        Using text extraction technologies and NLP entity mapping, the **most important** features of the resume will be
+        extracted. It will be formed into a **simple query** that best represents the resume. There are instances where some
+        features such as *years of experience* may not be calculated accurately due to current limitations.
+    """, text_alignment="center")
+
+    # Output Explanation
+    r.subheader("OUTPUT", text_alignment="center")
+    r.markdown("""
+        The resume, in combination with additional filters specified by the user, will be used to determine the top jobs
+        that **best match** with the resume content. These jobs are scraped from job board sites (e.g. LinkedIn,
+        Indeed), and can be as recent as the past **24 hours**. Note that some proxies prevent frequent scraping, so repeated
+        use is **not recommended**.
+    """, text_alignment="center")
+
+st.divider()
+
+# Diagram Container
+with st.container():
+    st.header("Project Diagram")
+    l, r = st.columns(2)
+    # Workflow Images
+    l.image("media/workflow-1.png")
+    r.image("media/workflow-2.png")
+    st.caption("Project Diagram for Resume to Job Matching System", text_alignment="center")
