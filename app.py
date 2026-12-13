@@ -22,8 +22,8 @@ if __name__ == "__main__":
     page_configurations()
     page = st.navigation(
         [
-            st.Page("app_pages/introduction.py", title="Introduction"),
-            st.Page("app_pages/ir_system.py", title="Job Matcher"),
+            st.Page("app_pages/introduction.py", title="Overview"),
+            st.Page("app_pages/job_matcher.py", title="Job Matcher"),
             st.Page("app_pages/references.py", title="References"),
         ]
     )

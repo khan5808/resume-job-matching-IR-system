@@ -3,6 +3,7 @@ runOnSave = true
 
 [runner]
 fastReruns = true
+magicEnaled = false
 
 [browser]
 gatherUsageStats = false

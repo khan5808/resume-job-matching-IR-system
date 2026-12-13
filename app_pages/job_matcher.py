@@ -1,4 +1,4 @@
-# Information Retrieval Project - ir_system.py
+# Information Retrieval Project - job_matcher.py
 
 """
 Second page of the Streamlit app.
@@ -119,4 +119,4 @@ with st.container(horizontal_alignment="center"):
     if match is not None:
         show_results(match)
     else:
-        st.write("Upload a resume, pick at least one job site, then click **Find Top Jobs**.")
+        st.write("Upload a resume, adjust your filters, then click **Find Top Jobs**.")

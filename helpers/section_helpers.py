@@ -1,7 +1,7 @@
 # Information Retrieval Project - section_helpers.py
 
 """
-Holds the helper functions for ir_system.py
+Holds the helper functions for job_matcher.py
 Mostly the matching algorithm and showcasing the results
 """
 
